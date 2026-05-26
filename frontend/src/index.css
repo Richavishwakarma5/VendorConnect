@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Berkshire Swash", cursive;
+  --color-primary: #d0bdf4; /* Light purple */
+  --color-primary-hover: #b898eb; /* Darker hover purple */
+  --color-surface: #ffffff;
+  --color-background: #f8fafc; /* Slate 50 */
+  --radius-card: 1rem;
+  --shadow-soft: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+
+  /* Overwrite indigo with a lavender theme to apply project-wide */
+  --color-indigo-50: #fbf9fd;
+  --color-indigo-100: #f4ecf9;
+  --color-indigo-200: #ead8f3;
+  --color-indigo-300: #d0bdf4;
+  --color-indigo-400: #b898eb;
+  --color-indigo-500: #9e73e2;
+  --color-indigo-600: #844dd8;
+  --color-indigo-700: #7138c2;
+  --color-indigo-800: #5f31a2;
+  --color-indigo-900: #4e2985;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-800 antialiased font-sans;
+  }
+}
