@@ -42,10 +42,10 @@ export function Footer() {
             <h3 className="font-semibold text-lg text-slate-900">Quick Links</h3>
             
             <div className="flex flex-col gap-3 text-sm underline decoration-slate-900/40 underline-offset-4 pointer-events-auto">
-              <Link to="#" className="hover:text-black w-fit">Terms & Conditions</Link>
+              <Link to="/terms" className="hover:text-black w-fit">Terms & Conditions</Link>
               <div className="flex gap-6">
-                <Link to="#" className="hover:text-black">Privacy Policy</Link>
-                <Link to="#" className="hover:text-black">Cookie Policy</Link>
+                <Link to="/privacy" className="hover:text-black">Privacy Policy</Link>
+                <Link to="/cookie" className="hover:text-black">Cookie Policy</Link>
               </div>
               <Link to="#" className="hover:text-black w-fit">Instagram</Link>
             </div>

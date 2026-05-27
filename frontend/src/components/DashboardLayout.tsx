@@ -1,6 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Store, LogOut } from 'lucide-react';
-import { ThemeToggle } from './ThemeToggle';
 import type { ReactNode } from 'react';
 
 interface SidebarLink {
@@ -29,9 +28,6 @@ export function DashboardLayout({ title, links, children }: DashboardLayoutProps
             </div>
             <span className="font-bold text-xl tracking-tight text-slate-900 dark:text-white">VendorConnect</span>
           </Link>
-          <div className="md:hidden">
-            <ThemeToggle />
-          </div>
         </div>
 
         <div className="p-4 py-6 flex-1 flex flex-col">
@@ -73,9 +69,6 @@ export function DashboardLayout({ title, links, children }: DashboardLayoutProps
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col min-w-0 pb-10">
-        <header className="h-16 hidden md:flex items-center justify-end px-8 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur shrink-0 sticky top-0 z-30">
-           <ThemeToggle />
-        </header>
         <div className="p-4 sm:p-6 lg:p-8 flex-1 w-full max-w-6xl mx-auto">
           {children}
         </div>
