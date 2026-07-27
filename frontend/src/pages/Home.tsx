@@ -1,8 +1,10 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
 import { Card, CardContent } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { MapPin, Search, Star, Coffee, Utensils, Carrot, Cookie, Navigation2 } from 'lucide-react';
+import L from 'leaflet';
 
 const CATEGORIES = [
   { id: 'food', label: 'Food', icon: Utensils, color: 'bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400' },
@@ -12,13 +14,119 @@ const CATEGORIES = [
 ];
 
 const VENDORS = [
-  { id: 1, name: "Raju's Chaat Corner", category: "Snacks", distance: "0.2 km", rating: 4.8, reviews: 124, open: true, image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&q=80&w=400" },
-  { id: 2, name: "Fresh Greens Daily", category: "Vegetables", distance: "0.5 km", rating: 4.5, reviews: 89, open: true, image: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=400" },
-  { id: 3, name: "Bombay Cutting Chai", category: "Tea & Coffee", distance: "0.8 km", rating: 4.9, reviews: 342, open: false, image: "https://images.unsplash.com/photo-1576092762791-dd9e2220abd4?auto=format&fit=crop&q=80&w=400" },
-  { id: 4, name: "Momos Stop", category: "Food", distance: "1.2 km", rating: 4.6, reviews: 210, open: true, image: "https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?auto=format&fit=crop&q=80&w=400" }
+  { id: 1, name: "Raju's Chaat Corner", category: "Snacks", distance: "0.2 km", rating: 4.8, reviews: 124, open: true, coords: [28.625, 77.215] as [number, number], image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&q=80&w=400" },
+  { id: 2, name: "Fresh Greens Daily", category: "Vegetables", distance: "0.5 km", rating: 4.5, reviews: 89, open: true, coords: [28.615, 77.208] as [number, number], image: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=400" },
+  { id: 3, name: "Bombay Cutting Chai", category: "Tea & Coffee", distance: "0.8 km", rating: 4.9, reviews: 342, open: false, coords: [28.629, 77.225] as [number, number], image: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&q=80&w=400" },
+  { id: 4, name: "Momos Stop", category: "Food", distance: "1.2 km", rating: 4.6, reviews: 210, open: true, coords: [28.610, 77.230] as [number, number], image: "https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?auto=format&fit=crop&q=80&w=400" }
 ];
 
 export function Home() {
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<L.Map | null>(null);
+
+  useEffect(() => {
+    if (!mapContainerRef.current) return;
+
+    // Initialize Leaflet Map
+    const map = L.map(mapContainerRef.current, {
+      center: [28.62, 77.215],
+      zoom: 13.5,
+      zoomControl: false
+    });
+
+    mapRef.current = map;
+
+    // Add zoom control at bottom-right
+    L.control.zoom({
+      position: 'bottomright'
+    }).addTo(map);
+
+    // Add Tile Layer
+    const isDark = document.documentElement.classList.contains('dark');
+    const tileUrl = isDark 
+      ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png' 
+      : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+    const attribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+
+    L.tileLayer(tileUrl, { attribution }).addTo(map);
+
+    // Add Vendor Pins
+    VENDORS.forEach((vendor) => {
+      const customIcon = L.divIcon({
+        html: `
+          <div class="relative -translate-x-1/2 -translate-y-1/2">
+            <div class="absolute -inset-2.5 bg-indigo-500/25 rounded-full animate-ping"></div>
+            <div class="relative bg-indigo-600 dark:bg-indigo-500 text-white p-2.5 rounded-full shadow-lg shadow-indigo-500/30 border-2 border-white dark:border-slate-800">
+              <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+            </div>
+          </div>
+        `,
+        className: 'custom-map-pin',
+        iconSize: [36, 36],
+        iconAnchor: [18, 18]
+      });
+
+      const popupContent = `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-xl overflow-hidden border border-slate-200/50 dark:border-slate-800 w-48 font-sans">
+          <div class="h-20 w-full relative">
+            <img src="${vendor.image}" alt="${vendor.name}" class="h-full w-full object-cover" />
+            <div class="absolute top-1.5 right-1.5">
+              ${vendor.open 
+                ? '<span class="inline-flex items-center rounded-full bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-400 px-2 py-0.5 text-[9px] font-bold shadow-sm">Open</span>' 
+                : '<span class="inline-flex items-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-2 py-0.5 text-[9px] font-bold shadow-sm">Closed</span>'
+              }
+            </div>
+          </div>
+          <div class="p-3">
+            <h4 class="font-bold text-xs m-0 truncate text-slate-900 dark:text-slate-100">${vendor.name}</h4>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400 my-1">${vendor.category}</p>
+            <div class="flex justify-between items-center text-[10px] mt-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <span class="font-semibold text-indigo-600 dark:text-indigo-400 flex items-center">
+                <svg class="h-3 w-3 mr-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
+                ${vendor.distance}
+              </span>
+              <span class="flex items-center text-amber-500 font-bold">
+                <svg class="h-3 w-3 fill-current text-amber-500 mr-0.5" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                ${vendor.rating}
+              </span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      L.marker(vendor.coords, { icon: customIcon })
+        .addTo(map)
+        .bindPopup(popupContent, {
+          className: 'custom-leaflet-popup',
+          closeButton: false,
+          offset: [0, -10]
+        });
+    });
+
+    const observer = new MutationObserver(() => {
+      if (!mapRef.current) return;
+      const isCurrentlyDark = document.documentElement.classList.contains('dark');
+      const newTileUrl = isCurrentlyDark 
+        ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png' 
+        : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+      
+      mapRef.current.eachLayer((layer) => {
+        if (layer instanceof L.TileLayer) {
+          layer.setUrl(newTileUrl);
+        }
+      });
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+    return () => {
+      observer.disconnect();
+      map.remove();
+    };
+  }, []);
+
   return (
     <div className="flex flex-col flex-1 w-full gap-16 pb-12">
       {/* Hero Section */}
@@ -112,14 +220,21 @@ export function Home() {
           <div className="grid gap-6 sm:grid-cols-2">
             {VENDORS.map((vendor) => (
               <Link to={`/vendor/${vendor.id}`} key={vendor.id}>
-                <Card className="group overflow-hidden border-transparent transition-all hover:border-indigo-100 hover:shadow-xl dark:bg-slate-900 dark:hover:border-indigo-900">
-                  <div className="relative aspect-video overflow-hidden">
-                    <img src={vendor.image} alt={vendor.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                <Card className="group overflow-hidden border border-slate-200/60 dark:border-slate-800/80 transition-all duration-300 hover:border-indigo-500/30 hover:shadow-[0_12px_30px_-8px_rgba(79,70,229,0.12)] dark:bg-slate-900 dark:hover:border-indigo-500/30">
+                  <div className="relative aspect-video overflow-hidden bg-slate-100 dark:bg-slate-800">
+                    <img 
+                      src={vendor.image} 
+                      alt={vendor.name} 
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      onError={(e) => {
+                        e.currentTarget.src = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=400";
+                      }}
+                    />
                     <div className="absolute right-3 top-3">
                       {vendor.open ? (
                         <Badge variant="success" className="shadow-sm">Open Now</Badge>
                       ) : (
-                        <Badge variant="outline" className="bg-white/90 backdrop-blur font-medium">Closed</Badge>
+                        <Badge variant="outline" className="bg-white/90 dark:bg-slate-900/90 backdrop-blur font-medium">Closed</Badge>
                       )}
                     </div>
                   </div>
@@ -150,71 +265,8 @@ export function Home() {
         {/* Map Section */}
         <div className="space-y-6">
           <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Live Map</h2>
-          <div className="relative h-[500px] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800 lg:sticky lg:top-24">
-            {/* Interactive Map Implementation */}
-            <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&q=80')] bg-cover bg-center brightness-110 contrast-75 sepia-[0.2] hue-rotate-[220deg] dark:brightness-50 dark:contrast-100"></div>
-            
-            {/* Vendor Pins */}
-            {VENDORS.map((vendor, index) => {
-              // Creating some varied positions for the pins
-              const positions = [
-                { top: '30%', left: '40%' },
-                { top: '60%', left: '20%' },
-                { top: '45%', left: '65%' },
-                { top: '75%', left: '55%' },
-              ];
-              const pos = positions[index % positions.length];
-              
-              return (
-                <div key={`map-pin-${vendor.id}`} className="absolute group" style={pos}>
-                  {/* Pin Icon */}
-                  <div className="relative -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-transform hover:scale-125 z-10">
-                    <div className="absolute -inset-2 bg-indigo-500/20 rounded-full animate-ping"></div>
-                    <div className="relative bg-indigo-600 text-white p-2 rounded-full shadow-lg shadow-indigo-500/40 border-2 border-white dark:border-slate-800">
-                      <MapPin className="h-5 w-5" />
-                    </div>
-                  </div>
-                  
-                  {/* Tooltip Card (hidden by default, shown on group hover) */}
-                  <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-48 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-300 z-50">
-                    <div className="bg-white dark:bg-slate-900 rounded-xl shadow-xl overflow-hidden border border-slate-200 dark:border-slate-800">
-                      <div className="h-16 w-full relative">
-                        <img src={vendor.image} alt={vendor.name} className="h-full w-full object-cover" />
-                        <div className="absolute top-1 right-1">
-                          {vendor.open ? (
-                            <span className="flex h-2.5 w-2.5 relative">
-                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-                            </span>
-                          ) : (
-                            <span className="inline-flex rounded-full h-2.5 w-2.5 bg-slate-400"></span>
-                          )}
-                        </div>
-                      </div>
-                      <div className="p-3">
-                        <h4 className="font-bold text-xs truncate dark:text-slate-100">{vendor.name}</h4>
-                        <p className="text-[10px] text-slate-500 mb-1">{vendor.category}</p>
-                        <div className="flex justify-between items-center text-[10px]">
-                          <span className="font-semibold text-indigo-600 dark:text-indigo-400">{vendor.distance}</span>
-                          <span className="flex items-center text-amber-500 font-medium">
-                            <Star className="h-3 w-3 fill-amber-500 mr-0.5" /> {vendor.rating}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                    {/* Arrow pointer */}
-                    <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-white dark:bg-slate-900 rotate-45 border-r border-b border-slate-200 dark:border-slate-800"></div>
-                  </div>
-                </div>
-              );
-            })}
-            
-            {/* Overlay map controls mockup */}
-            <div className="absolute right-4 bottom-4 flex flex-col gap-2">
-              <button className="bg-white dark:bg-slate-800 p-2 rounded-lg shadow-md border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
-                <Navigation2 className="h-4 w-4 text-slate-700 dark:text-slate-300" />
-              </button>
-            </div>
+          <div className="relative h-[500px] w-full overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 lg:sticky lg:top-24 shadow-sm">
+            <div ref={mapContainerRef} className="h-full w-full z-10"></div>
           </div>
         </div>
       </div>

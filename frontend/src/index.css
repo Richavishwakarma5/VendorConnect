@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -30,3 +31,68 @@
     @apply bg-slate-50 text-slate-800 antialiased font-sans;
   }
 }
+
+/* Custom Leaflet overrides */
+.leaflet-container {
+  font-family: inherit;
+  z-index: 1;
+}
+
+/* Stripping default leaflet popup styles to match custom tailwind tooltip */
+.custom-leaflet-popup .leaflet-popup-content-wrapper {
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  border-radius: 1rem !important;
+}
+
+.custom-leaflet-popup .leaflet-popup-content {
+  margin: 0 !important;
+  width: auto !important;
+}
+
+.custom-leaflet-popup .leaflet-popup-tip {
+  background: white !important;
+  box-shadow: 0 10px 30px -10px rgba(0,0,0,0.15) !important;
+}
+
+.dark .custom-leaflet-popup .leaflet-popup-tip {
+  background: #0f172a !important; /* bg-slate-900 */
+}
+
+/* Ensure Leaflet controls are styled correctly */
+.leaflet-bar {
+  border: 1px solid #e2e8f0 !important; /* border-slate-200 */
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+  border-radius: 0.5rem !important;
+  overflow: hidden;
+}
+
+.dark .leaflet-bar {
+  border: 1px solid #1e293b !important; /* border-slate-800 */
+}
+
+.leaflet-bar a {
+  background-color: white !important;
+  color: #0f172a !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+.dark .leaflet-bar a {
+  background-color: #0f172a !important;
+  color: #f1f5f9 !important;
+  border-bottom: 1px solid #1e293b !important;
+}
+
+.leaflet-bar a:last-child {
+  border-bottom: none !important;
+}
+
+.leaflet-bar a:hover {
+  background-color: #f1f5f9 !important;
+}
+
+.dark .leaflet-bar a:hover {
+  background-color: #1e293b !important;
+}
+

@@ -34,7 +34,7 @@ app.use(
     optionsSuccessStatus: 204,
   }),
 );
-app.options("*", cors());
+app.options(/.*/, cors());
 
 io.on("connection", (socket) => {
   console.log("New client connected:", socket.id);

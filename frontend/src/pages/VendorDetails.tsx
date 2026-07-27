@@ -4,11 +4,26 @@ import { Card, CardContent } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 
-export function VendorDetails() {
-  useParams(); // called but ignoring id for mock data
+interface Vendor {
+  name: string;
+  category: string;
+  location: string;
+  open: boolean;
+  rating: number;
+  reviews: number;
+  images: string[];
+  features: string[];
+}
 
-  // Mock data based on id
-  const vendor = {
+interface Review {
+  user: string;
+  rating: number;
+  date: string;
+  comment: string;
+}
+
+const VENDOR_DETAILS: Record<number, Vendor> = {
+  1: {
     name: "Raju's Chaat Corner",
     category: "Snacks",
     location: "Sector 14 Market, near the metro station.",
@@ -21,12 +36,75 @@ export function VendorDetails() {
       "https://images.unsplash.com/photo-1626082929555-83a3fce01a88?auto=format&fit=crop&q=80&w=400"
     ],
     features: ["FSSAI Certified", "Digital Payments", "Hygienic"]
-  };
+  },
+  2: {
+    name: "Fresh Greens Daily",
+    category: "Vegetables",
+    location: "Block C, Sector 18, opposite the public library.",
+    open: true,
+    rating: 4.5,
+    reviews: 89,
+    images: [
+      "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=800",
+      "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&q=80&w=400",
+      "https://images.unsplash.com/photo-1597362925123-77861d3fbac7?auto=format&fit=crop&q=80&w=400"
+    ],
+    features: ["Organic Certified", "Eco-friendly Packaging", "Daily Fresh Stocks"]
+  },
+  3: {
+    name: "Bombay Cutting Chai",
+    category: "Tea & Coffee",
+    location: "Corner of Lane 3, near Central Business Tower.",
+    open: false,
+    rating: 4.9,
+    reviews: 342,
+    images: [
+      "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&q=80&w=800",
+      "https://images.unsplash.com/photo-1561336313-0bd5e0b27ec8?auto=format&fit=crop&q=80&w=400",
+      "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&q=80&w=400"
+    ],
+    features: ["Traditional Brewing", "Eco-friendly Clay Cups", "Snack Pairings Available"]
+  },
+  4: {
+    name: "Momos Stop",
+    category: "Food",
+    location: "Main Food Street, opposite PVR Cinemas.",
+    open: true,
+    rating: 4.6,
+    reviews: 210,
+    images: [
+      "https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?auto=format&fit=crop&q=80&w=800",
+      "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&q=80&w=400",
+      "https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&q=80&w=400"
+    ],
+    features: ["Handcrafted Momos", "Spicy Garlic Chutney", "Digital Payments"]
+  }
+};
 
-  const reviews = [
+const VENDOR_REVIEWS: Record<number, Review[]> = {
+  1: [
     { user: "Aman K.", rating: 5, date: "2 days ago", comment: "Best papdi chaat in the area. Very hygienic!" },
     { user: "Priya S.", rating: 4, date: "1 week ago", comment: "Good taste, usually crowded in the evenings." }
-  ];
+  ],
+  2: [
+    { user: "Rohit M.", rating: 5, date: "3 days ago", comment: "The green vegetables are extremely fresh and priced lower than supermarkets." },
+    { user: "Sneha P.", rating: 4, date: "2 weeks ago", comment: "Great variety, but go early in the morning before stocks run out." }
+  ],
+  3: [
+    { user: "Vikram R.", rating: 5, date: "1 day ago", comment: "Hands down the best cutting chai in town. The cardamom aroma is incredible!" },
+    { user: "Neha J.", rating: 5, date: "5 days ago", comment: "Friendly vendor and amazing bun maska to go with the hot tea." }
+  ],
+  4: [
+    { user: "Karan D.", rating: 5, date: "4 days ago", comment: "Super soft momos and the red chili dip is incredibly spicy and delicious!" },
+    { user: "Ananya T.", rating: 4, date: "1 week ago", comment: "Decent variety of steamed and fried momos. Highly recommend the paneer cheese momos." }
+  ]
+};
+
+export function VendorDetails() {
+  const { id } = useParams<{ id: string }>();
+  const vendorId = parseInt(id || '1', 10);
+  const vendor = VENDOR_DETAILS[vendorId] || VENDOR_DETAILS[1];
+  const reviews = VENDOR_REVIEWS[vendorId] || VENDOR_REVIEWS[1];
 
   return (
     <div className="w-full flex-1 bg-slate-50 dark:bg-slate-950 pb-20 pt-8 sm:pt-12 animate-in fade-in duration-500">
