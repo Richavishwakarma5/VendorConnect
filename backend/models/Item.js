@@ -5,8 +5,12 @@ const itemSchema = new mongoose.Schema({
   name: { type: String, required: true },
   price: { type: Number, required: true },
   category: { type: String, required: true },
+  description: { type: String, default: '' },
+  isVegetarian: { type: Boolean, default: true },
+  isAvailable: { type: Boolean, default: true },
   inStock: { type: Boolean, default: true },
-  image: { type: String }
+  image: { type: String, default: '' }
 }, { timestamps: true });
 
 module.exports = mongoose.model('Item', itemSchema);
+
