@@ -19,7 +19,11 @@ const io = new Server(server, {
   cors: {
     origin: "*", // In production, restrict to frontend URL
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    credentials: true,
   },
+  transports: ["polling", "websocket"],
+  pingTimeout: 60000,
+  pingInterval: 25000,
 });
 
 // Attach socket.io to the req object so routes can broadcast events
