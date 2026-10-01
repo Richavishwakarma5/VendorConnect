@@ -123,17 +123,12 @@ export function Footer() {
             </Link>
             
             <p className="text-indigo-300/90 font-medium text-sm">
-              "Bhaiya! VendorConnect Pe Ho Kya?" 🚀
+              "Local Dukandaar, Digital Pehchaan."
             </p>
             
             <p className="text-sm text-slate-400 leading-relaxed pr-4">
               Digitizing India's vibrant street commerce. We help neighborhood food carts, tea stalls, and local growers get discovered and loved by thousands.
             </p>
-
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              All Systems Operational
-            </div>
           </div>
 
           {/* Col 2: Explore */}

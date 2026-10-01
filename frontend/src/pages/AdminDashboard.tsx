@@ -92,6 +92,16 @@ export function AdminDashboard() {
   useEffect(() => {
     fetchAdminData();
 
+    // Sync active tab with URL hash if present
+    const handleHash = () => {
+      const hash = window.location.hash.replace("#", "");
+      if (hash === "vendors" || hash === "users" || hash === "pending") {
+        setActiveTab(hash as "pending" | "vendors" | "users");
+      }
+    };
+    handleHash();
+    window.addEventListener("hashchange", handleHash);
+
     // Socket.io Real-time event listeners
     const handleNewRegistration = (data: { vendor: VendorItem }) => {
       setNotification(`🎉 New vendor application received: "${data.vendor.shopName}"!`);
@@ -190,9 +200,36 @@ export function AdminDashboard() {
   };
 
   const links = [
-    { label: "Pending Approvals", icon: FileCheck, href: "/admin-dashboard" },
-    { label: "All Vendors", icon: Store, href: "/admin-dashboard#vendors" },
-    { label: "Users & Diners", icon: Users, href: "/admin-dashboard#users" },
+    {
+      label: "Pending Approvals",
+      icon: FileCheck,
+      badge: pendingVendors.length > 0 ? pendingVendors.length : undefined,
+      active: activeTab === "pending",
+      onClick: () => {
+        setActiveTab("pending");
+        window.location.hash = "pending";
+      },
+    },
+    {
+      label: "All Vendors",
+      icon: Store,
+      badge: vendors.length > 0 ? vendors.length : undefined,
+      active: activeTab === "vendors",
+      onClick: () => {
+        setActiveTab("vendors");
+        window.location.hash = "vendors";
+      },
+    },
+    {
+      label: "Users & Diners",
+      icon: Users,
+      badge: users.length > 0 ? users.length : undefined,
+      active: activeTab === "users",
+      onClick: () => {
+        setActiveTab("users");
+        window.location.hash = "users";
+      },
+    },
   ];
 
   const filteredVendors = vendors.filter(
@@ -251,7 +288,15 @@ export function AdminDashboard() {
 
         {/* Platform Metric Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-          <Card className="bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-800 border-none text-white shadow-xl shadow-indigo-500/15 hover:-translate-y-0.5 transition-transform">
+          <Card 
+            onClick={() => {
+              setActiveTab("vendors");
+              window.location.hash = "vendors";
+            }}
+            className={`cursor-pointer bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-800 border-none text-white shadow-xl shadow-indigo-500/15 hover:-translate-y-1 transition-all ${
+              activeTab === "vendors" ? "ring-4 ring-indigo-400/50 scale-[1.02]" : ""
+            }`}
+          >
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <p className="text-indigo-200 text-xs font-bold uppercase tracking-wider">Active Verified Vendors</p>
@@ -264,7 +309,15 @@ export function AdminDashboard() {
             </CardContent>
           </Card>
 
-          <Card className="dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:-translate-y-0.5 transition-transform">
+          <Card 
+            onClick={() => {
+              setActiveTab("pending");
+              window.location.hash = "pending";
+            }}
+            className={`cursor-pointer dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:-translate-y-1 transition-all ${
+              activeTab === "pending" ? "ring-2 ring-amber-500 dark:ring-amber-400 bg-amber-50/20" : ""
+            }`}
+          >
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <p className="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">
@@ -281,7 +334,15 @@ export function AdminDashboard() {
             </CardContent>
           </Card>
 
-          <Card className="dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:-translate-y-0.5 transition-transform">
+          <Card 
+            onClick={() => {
+              setActiveTab("users");
+              window.location.hash = "users";
+            }}
+            className={`cursor-pointer dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:-translate-y-1 transition-all ${
+              activeTab === "users" ? "ring-2 ring-indigo-500 dark:ring-indigo-400 bg-indigo-50/20" : ""
+            }`}
+          >
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <p className="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">
@@ -300,8 +361,11 @@ export function AdminDashboard() {
         {/* Tab Navigation */}
         <div className="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 pb-2">
           <button
-            onClick={() => setActiveTab("pending")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all ${
+            onClick={() => {
+              setActiveTab("pending");
+              window.location.hash = "pending";
+            }}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer ${
               activeTab === "pending"
                 ? "bg-amber-500 text-white shadow-md shadow-amber-500/20"
                 : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
@@ -316,8 +380,11 @@ export function AdminDashboard() {
             )}
           </button>
           <button
-            onClick={() => setActiveTab("vendors")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all ${
+            onClick={() => {
+              setActiveTab("vendors");
+              window.location.hash = "vendors";
+            }}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer ${
               activeTab === "vendors"
                 ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/20"
                 : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
@@ -327,8 +394,11 @@ export function AdminDashboard() {
             <span>All Vendors ({vendors.length})</span>
           </button>
           <button
-            onClick={() => setActiveTab("users")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all ${
+            onClick={() => {
+              setActiveTab("users");
+              window.location.hash = "users";
+            }}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer ${
               activeTab === "users"
                 ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/20"
                 : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
